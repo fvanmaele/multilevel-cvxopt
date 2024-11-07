@@ -1,0 +1,36 @@
+library(readr)
+GD_Wolfe<- read_csv('unconstrained_GD_Wolfe_N2048.csv')
+LBFGS    <- read_csv('unconstrained_LBFGS_m10_N2048.csv')
+#MG_LBFGS <- read_csv('unconstrained_MG_LBFGS_N2048.csv')
+MG_Wolfe <- read_csv('unconstrained_MG_Wolfe_N2048.csv')
+
+library(dplyr)
+unconstr <- rbind(GD_Wolfe,LBFGS,MG_Wolfe) %>% group_by(label)
+
+library(ggplot2)
+MG_Wolfe_coarse <- MG_Wolfe %>% filter(coarse == 1)
+
+# 1. function value
+unconstr %>% ggplot(aes(x=k,y=fk)) + geom_line(aes(color=label)) + 
+  scale_y_log10() + labs(color="Method") +
+  geom_point(data=MG_Wolfe_coarse,aes(x=k,y=fk),shape=23,size=1,color='black')
+
+# 2. gradient norm (inf)
+unconstr %>% ggplot(aes(x=k,y=gk_norm)) + geom_line(aes(color=label)) + 
+  scale_y_log10() + labs(color="Method") +
+  geom_point(data=MG_Wolfe_coarse,aes(x=k,y=gk_norm),shape=23,size=1,color='black')
+
+# 3. recovery error (fre)
+unconstr %>% ggplot(aes(x=k,y=xk_fre)) + geom_line(aes(color=label)) + 
+  scale_y_log10() + labs(color="Method") +
+  geom_point(data=MG_Wolfe_coarse,aes(x=k,y=xk_fre),shape=23,size=1,color='black')
+
+# 4. step size (multigrid)
+#MG_LBFGS %>% ggplot(aes(x=k,y=alpha)) + geom_point(aes(color=as.factor(coarse))) + scale_y_log10()
+MG_Wolfe %>% ggplot(aes(x=k,y=alpha,fill=as.factor(coarse))) + geom_point(shape=23,size=2) + 
+  scale_y_log10() + labs(fill="Correction") + scale_fill_discrete(labels=c("coarse","fine"))
+
+# 5. cpu time (fre)
+unconstr %>% ggplot(aes(x=time_elapsed,y=xk_fre)) + geom_line(aes(color=label)) + 
+  scale_y_log10() + labs(color="Method") +
+  geom_point(data=MG_Wolfe_coarse,aes(x=time_elapsed,y=xk_fre),shape=23,size=1,color='black')

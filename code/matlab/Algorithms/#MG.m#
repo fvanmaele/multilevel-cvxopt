@@ -1,0 +1,139 @@
+% XXX: pre-smoothing steps as suggested by Goldfarb
+% (could be used to determine active set?)
+function [xhk,out,cb] = MG(level,xhk,vh,model,param)
+  if level == 1
+    % Start with empty term v == 0 on finest level
+    assert(all(vh == 0))
+    assert(length(vh) == length(xhk))
+  end
+  % XXX: set limit on number of iterations/function evaluations
+  max_level   = param.maxLevel;
+  maxit_level = param.maxInner;
+  maxit_outer = param.maxOuter;
+  kappa       = param.kappa;
+  epsilon     = param.eps;
+  beta        = param.beta;
+  c1          = param.c1;
+  secondOrder = false;
+  if isfield(param, 'secondOrder') && param.secondOrder
+    secondOrder = true;
+  end
+  if isfield(param, 'callback')
+    cb = param.callback;
+  else
+    cb = [];
+  end
+  out = cell(maxit_outer{level},3);
+  t = tic;
+
+  for k = 1:maxit_outer{level}
+    [fhk, ghk] = model.fh{level}(xhk);
+    level_obj = @(xh) LinearModel(model.fh{level},xh,vh);
+
+    if level == 1 && k == 1
+      fprintf('outer step: %d, obj: %e\n', 0, fhk)
+    end
+    % step sizes on this level; scalar for a coarse correction step, 
+    % array for fine correction
+    ssz = [];
+
+    if level == max_level
+      if max_level > 1
+        assert(all(vh ~= 0))
+      end
+ 
+      if secondOrder
+        % XXX: transparent integration of L-BFGS with multilevel method
+        opts = struct('m', 10, 'maxIts', maxit_level{level}, 'x0', xhk);
+        lh = -Inf(length(xhk),1);
+        uh =  Inf(length(xhk),1);
+        [xhk, obj, ~] = lbfgsb(level_obj,lh,uh,opts);
+
+        fprintf('fine correction: %d (LBFGS), steps: %d, obj: %e\n', ...
+            level,maxit_level{level},obj);
+        ssz = nan;
+      
+      else
+        opts = struct('lineSearch', true);%, 'printEvery', -1);
+        [xhk,gdb] = GradientDescent(level_obj, xhk,maxit_level{level},opts);
+        
+        fprintf('fine correction: %d, steps: %d, obj: %e\n', level, ...
+            maxit_level{level},gdb(end, 2));
+        ssz = gdb(:,3);
+      end
+    else
+      % Restriction operator level -> level+1
+      R = model.Rh{level}; P = model.Ph{level};
+      xH0 = R*xhk;
+
+      % Criticality measure
+      [~, phk] = level_obj(xhk);
+      Rphk = R*phk;
+      Rphk_norm = norm(Rphk);
+
+      if Rphk_norm >= kappa*(norm(phk)) && Rphk_norm >= epsilon
+        [~, gH0] = model.fh{level+1}(xH0);
+ 
+        % Update coarse model for next level
+        vH = gH0 - Rphk;
+        
+        % Solve coarse model recursively
+        xHp = MG(level+1,xH0,vH,model,param);
+ 
+        % Project direction to current level
+        d = P * (xHp - xH0);
+        desc = dot(d, phk);
+        if desc >= 0
+          error('level: %d, desc: %e', level, desc)
+        end
+
+        % Line search on level objective
+        % TODO: Goldfarb line search for levels >=2 to ensure descent
+        [alpha,xhk,fhk_new] = LineSearch_Armijo(level_obj, ...
+            xhk,fhk,ghk,'d',d,'beta',beta,'c1',c1);
+        fprintf('coarse correction: %d, alpha: %e, obj: %e\n', ...
+            level, alpha, fhk_new);        
+        ssz = alpha;
+      else
+        % Perform fine correction steps on current level
+        if secondOrder
+          opts = struct('m', 10, 'maxIts', maxit_level{level}, 'x0', xhk);
+          lh = -Inf(length(xhk),1);
+          uh =  Inf(length(xhk),1);
+          [xhk, obj, ~] = lbfgsb(level_obj,lh,uh,opts);
+  
+          fprintf('fine correction: %d (LBFGS), steps: %d, obj: %e\n', ...
+              level,maxit_level{level},obj);
+          ssz = nan;
+        
+        else
+          opts = struct('lineSearch', true);%, 'printEvery', -1);
+          [xhk,gdb] = GradientDescent(level_obj,xhk,maxit_level{level},opts);
+          
+          fprintf('fine correction: %d, steps: %d, obj: %e\n', level, ...
+              maxit_level{level},gdb(end, 2));
+          ssz = gdb(:,3);
+        end
+      end
+    end
+
+    if level == 1
+      fprintf('outer step: %d, obj: %e\n', k, fhk)
+      if ~isempty(cb)
+        cb = cb.callback(xhk, fhk, ghk);
+      end
+      % XXX: alpha (out(k,3)) only makes sense with only 1 gradient step in
+      % the fine correction step -> use Linesearch_Armijo_arc instead of
+      % GradientDescentBox in level1?
+    end
+    out{k,1} = toc(t);
+    out{k,2} = fhk;
+    out{k,3} = ssz;
+  end
+end
+
+function [f_phi, g_phi] = LinearModel(fun, xH, vH)
+  [fH, gH] = fun(xH);
+  f_phi = fH - dot(vH, xH);
+  g_phi = gH - vH;
+end
