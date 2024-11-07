@@ -10,6 +10,9 @@
 *.asv text
 *.md text
 *.csv text
+*.tex text
+*.lyx text
+*.bib text
 
 # Declare files that will always have CRLF line endings on checkout.
 #*.sln text eol=crlf
@@ -21,3 +24,4 @@
 *.jpg binary
 *.dat binary
 *.mtx binary
+*.pdf binary

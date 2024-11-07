@@ -1,0 +1,148 @@
+%% LyX 2.4.2.1 created this file.  For more info, see https://www.lyx.org/.
+%% Do not edit unless you really know what you are doing.
+\documentclass[12pt,american]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{xcolor}
+\usepackage{units}
+\usepackage{mathrsfs}
+\usepackage{amssymb}
+\PassOptionsToPackage{normalem}{ulem}
+\usepackage{ulem}
+
+\makeatletter
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% LyX specific LaTeX commands.
+\providecolor{lyxadded}{rgb}{0,0,1}
+\providecolor{lyxdeleted}{rgb}{1,0,0}
+%% Change tracking with ulem and xcolor: base macros
+\DeclareRobustCommand{\mklyxadded}[1]{\textcolor{lyxadded}\bgroup#1\egroup}
+\DeclareRobustCommand{\mklyxdeleted}[1]{\textcolor{lyxdeleted}\bgroup\mklyxsout{#1}\egroup}
+\DeclareRobustCommand{\mklyxsout}[1]{\ifx\\#1\else\sout{#1}\fi}
+%% Change tracking with ulem and xcolor: ct markup
+\DeclareRobustCommand{\lyxadded}[4][]{\mklyxadded{#4}}
+\DeclareRobustCommand{\lyxdeleted}[4][]{\mklyxdeleted{#4}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% User specified LaTeX commands.
+\usepackage{bbm}
+
+\makeatother
+
+\usepackage{babel}
+\begin{document}
+\title{Newton-Type Multilevel Convex Optimization}
+\author{Ferdinand-Joseph Vanmaele, Stefania Petra}
+\institute{Mathematical Imaging Group, Institute of Mathematics, University of
+Augsburg}
+\maketitle
+\begin{abstract}
+We study multilevel techniques for solving structured optimization
+problems $f$, inspired by multigrid methods for solving linear systems
+of equations. For a hierarchy of levels $\ell=0,\dots,r$ that approximate
+$f=f_{0}$ with varying accuracy, we formulate a \emph{coarse model}
+in each level. Assuming $f_{\ell}$ belongs to the class of strongly
+convex functions with $L$-continuous gradient, we study the convergence
+of these methods, and extend their use for box-constrained optimization
+problems. Numerical experiments on a Discrete Tomography (DT) problem
+show that the multilevel approach converges rapidly when far away
+from the solution, and performs well compared to state-of-the-art
+methods applied directly to $f_{0}$.
+\end{abstract}
+
+
+\section{Introduction}\label{sec:Introduction}
+
+In this paper we consider optimization problems of the type
+\begin{equation}
+\min_{x\in C\subseteq\mathbb{R}^{n}}f(x),\qquad f\in\mathscr{S}_{\mu,L}^{2,1}(C)\label{eq:f-function-class}
+\end{equation}
+where $\mathscr{S}_{\mu,L}^{2,1}(C)$ is the class of twice-differentiable,
+$\mu$-strongly-convex functions with $L$-Lipschitz gradient on a
+closed convex set $C$. We assume the problem $f$ has an inherent
+``geometry'' in the sense that multiple grid sizes $n,\nicefrac{n}{2},\nicefrac{n}{4},\dots$
+are used for discretizing the domain with different resolutions. Besides
+computational savings from solving \emph{coarse} problems at lower
+dimensions, these problems have better conditioning than their higher
+resolution counterparts. Strict requirements on $f$ allows formulating
+precise convergence results; however, multilevel techniques can be
+applied to general smooth convex problems, or problems where the constants
+$L,\mu$ are unknown. \emph{Line search }techniques are then employed
+to ensure sufficient decrease of $f$ in each step.
+
+\textbf{Related work. }Seminal work on unconstrained smooth multilevel
+optimization includes \cite{nash_multigrid_2000,gratton_recursive_2008-1,wen_line_2010}.
+These ideas were extended for box-constrained and simplex optimization
+in \cite{mohammed_multigrid_2016,gratton_recursive_2008,gratton_numerical_2008}.
+Convergence results for the unconstrained case under assumption (\ref{eq:f-function-class})
+were formulated in \cite{ho_newton-type_2019}, for specific coarse
+problems $f_{1},\dots f_{r}$ that only depend on the objective $f=f_{0}$.
+We extend these results for \emph{general }coarse problems.
+
+\textbf{Contribution and organization. }Section \ref{sec:Multilevel-Optimization}
+introduces essential concepts of multilevel optimization, and relates
+the coarse model to a quadratic approximation of the objective. Section
+\ref{sec:Rate-of-Convergence} we discuss the convergence for multilevel
+optimization in the unconstrained case, building on \cite{ho_newton-type_2019}.
+In Section \ref{sec:Experiments}, our large-scale experiments show
+that the multilevel approach is on par with L-BFGS-B \cite{liu_limited_1989,byrd_limited_1995,zhu_algorithm_1997},
+and holds potential for further elaboration.
+
+\textbf{Basic notation}. $\left\langle \cdot,\cdot\right\rangle $
+denotes the standard inner product on $\mathbb{R}^{n}$, $\nabla f$
+the gradient and $\nabla^{2}f$ the Hessian of a sufficiently differentiable
+function $f:\mathbb{R}^{n}\rightarrow\mathbb{R}$. 
+
+\section{Multilevel Optimization}\label{sec:Multilevel-Optimization}
+\begin{itemize}
+\item Two Level Optimization and Algorithm.
+\begin{itemize}
+\item Explanation of restriction and prolongation.
+\item Nash coarse model and first order coherence condition.
+\item Coarse descent direction. 
+\end{itemize}
+\item Relation to second-order models (Jan SSVM, Remark 4.) 
+\item Algebraic formulation (Kocvara)
+\item Coarse correction conditions
+\begin{itemize}
+\item Unconstrained
+\item Box constraints (projection)
+\item Simplex constraints (1 equality constraint)
+\end{itemize}
+\item Line search
+\begin{itemize}
+\item Unconstrained (Armijo)
+\item Constrained (Armijo along the projection arc)
+\end{itemize}
+\item Extension to $r$ levels
+\begin{itemize}
+\item Make clear that $\nabla f_{\ell}$ and $\nabla\phi_{\ell}$ differ
+by the term $v_{\ell}$ (in level $\ell=0$, $v\equiv0$)
+\end{itemize}
+\end{itemize}
+
+\section{Rate of Convergence}\label{sec:Rate-of-Convergence}
+\begin{itemize}
+\item Sufficient decrease lemma + proof (main result)
+\item (Sub)linear rate of convergence
+\item Finite number of coarse correction steps
+\item Outlook (?) on convergence for box-constrained multilevel
+\end{itemize}
+
+\section{Experiments}\label{sec:Experiments}
+\begin{itemize}
+\item Application to discrete tomography
+\begin{itemize}
+\item KL + Huber (unconstrained)
+\item KL (constrained)
+\item 2\% of measurements, N = 2048 ($f_{0}$)
+\end{itemize}
+\item Visual comparison to gradient descent (Poster)
+\item Plots (recovery error, function value, L-BFGS)
+\end{itemize}
+
+\section{Conclusion}\label{sec:Conclusion}
+
+\bibliographystyle{plain}
+\bibliography{SSVM2024}
+
+\end{document}
