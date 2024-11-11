@@ -6,7 +6,10 @@
 \usepackage{xcolor}
 \usepackage{units}
 \usepackage{mathrsfs}
+\usepackage{amsmath}
 \usepackage{amssymb}
+\usepackage{geometry}
+\geometry{verbose,tmargin=4cm,bmargin=4cm,lmargin=4cm,rmargin=4cm}
 \PassOptionsToPackage{normalem}{ulem}
 \usepackage{ulem}
 
@@ -69,8 +72,10 @@ applied to general smooth convex problems, or problems where the constants
 $L,\mu$ are unknown. \emph{Line search }techniques are then employed
 to ensure sufficient decrease of $f$ in each step.
 
-\textbf{Related work. }Seminal work on unconstrained smooth multilevel
-optimization includes \cite{nash_multigrid_2000,gratton_recursive_2008-1,wen_line_2010}.
+\paragraph{Related work.}
+
+Seminal work on unconstrained smooth multilevel optimization includes
+\cite{nash_multigrid_2000,gratton_recursive_2008-1,wen_line_2010}.
 These ideas were extended for box-constrained and simplex optimization
 in \cite{mohammed_multigrid_2016,gratton_recursive_2008,gratton_numerical_2008}.
 Convergence results for the unconstrained case under assumption (\ref{eq:f-function-class})
@@ -78,49 +83,196 @@ were formulated in \cite{ho_newton-type_2019}, for specific coarse
 problems $f_{1},\dots f_{r}$ that only depend on the objective $f=f_{0}$.
 We extend these results for \emph{general }coarse problems.
 
-\textbf{Contribution and organization. }Section \ref{sec:Multilevel-Optimization}
-introduces essential concepts of multilevel optimization, and relates
-the coarse model to a quadratic approximation of the objective. Section
-\ref{sec:Rate-of-Convergence} we discuss the convergence for multilevel
-optimization in the unconstrained case, building on \cite{ho_newton-type_2019}.
-In Section \ref{sec:Experiments}, our large-scale experiments show
-that the multilevel approach is on par with L-BFGS-B \cite{liu_limited_1989,byrd_limited_1995,zhu_algorithm_1997},
+\paragraph{Contribution and organization.}
+
+Section \ref{sec:Multilevel-Optimization} introduces essential concepts
+of multilevel optimization, and relates the coarse model to a quadratic
+approximation of the objective. Section \ref{sec:Rate-of-Convergence}
+we discuss the convergence for multilevel optimization in the unconstrained
+case, building on \cite{ho_newton-type_2019}. In Section \ref{sec:Experiments},
+our large-scale experiments show that the multilevel approach is on
+par with L-BFGS-B \cite{liu_limited_1989,byrd_limited_1995,zhu_algorithm_1997},
 and holds potential for further elaboration.
 
-\textbf{Basic notation}. $\left\langle \cdot,\cdot\right\rangle $
-denotes the standard inner product on $\mathbb{R}^{n}$, $\nabla f$
-the gradient and $\nabla^{2}f$ the Hessian of a sufficiently differentiable
-function $f:\mathbb{R}^{n}\rightarrow\mathbb{R}$. 
+\paragraph{Basic notation.}
+
+$\left\langle \cdot,\cdot\right\rangle $ denotes the standard inner
+product on $\mathbb{R}^{n}$, $\nabla f$ the gradient and $\nabla^{2}f$
+the Hessian of a sufficiently differentiable function $f:\mathbb{R}^{n}\rightarrow\mathbb{R}$.
+We denote componentwise multiplication of vectors by $uv=(u_{1}v_{1},\dots,u_{n}v_{n})^{\perp}$
+and, for strictly positive vectors $v\in\mathbb{R}_{++}^{n}$, componentwise
+division by $\frac{u}{v}$. Like-wise, the functions $e^{x}$ and
+$\log x$ apply componentwise to a vector $x$.
 
 \section{Multilevel Optimization}\label{sec:Multilevel-Optimization}
+
+\paragraph{Two level optimization.}
+
+We begin by describing a two-grid cycle, that is, computing an update
+$x^{+}$ at a fine grid from the current iterate $x$. This is done
+either by a search direction obtained from a model defined on a coarse
+grid using a much smaller number of variables (\emph{coarse correction})
+or, whenever coarse correction is not effective, by a standard local
+approximation defined on the fine grid (\emph{fine correction}). 
+
+We assume linear maps $R:\mathbb{R}^{n_{\ell}}\rightarrow\mathbb{R}^{n_{\ell-1}}$
+and $P:\mathbb{R}^{n_{\ell-1}}\rightarrow\mathbb{R}^{n_{\ell}}$,
+called \emph{restriction }and \emph{prolongation }to be given, for
+translating various quantities between the coarse and fine grid level.
+Typically, information transfer between levels is done via linear
+interpolation or simple injection as in classical multgrid techniques
+\cite{trottenberg_multigrid_2000}. For these operators, we make the
+following standard assumptions \cite{ho_newton-type_2019}.
 \begin{itemize}
-\item Two Level Optimization and Algorithm.
-\begin{itemize}
-\item Explanation of restriction and prolongation.
-\item Nash coarse model and first order coherence condition.
-\item Coarse descent direction. 
-\end{itemize}
-\item Relation to second-order models (Jan SSVM, Remark 4.) 
-\item Algebraic formulation (Kocvara)
-\item Coarse correction conditions
-\begin{itemize}
-\item Unconstrained
-\item Box constraints (projection)
-\item Simplex constraints (1 equality constraint)
-\end{itemize}
-\item Line search
-\begin{itemize}
-\item Unconstrained (Armijo)
-\item Constrained (Armijo along the projection arc)
-\end{itemize}
-\item Extension to $r$ levels
-\begin{itemize}
-\item Make clear that $\nabla f_{\ell}$ and $\nabla\phi_{\ell}$ differ
-by the term $v_{\ell}$ (in level $\ell=0$, $v\equiv0$)
-\end{itemize}
+\item $R$ is the transpose of the prolongation operator $P$, up to a constant
+$c>0$.\footnote{Without loss of generality, we take $c\equiv1$ to simplify the notation
+for the analysis.}
+\item The prolongation operator $P$ has full column rank $n$.
 \end{itemize}
 
+
+\paragraph{Coarse model.}
+
+The central principle is defining the \emph{coarse grid model}, first
+proposed in \cite{nash_multigrid_2000}, given by an incumbent solution
+$y_{\ell,k}\in\mathbb{R}^{n_{\ell}}$ at step $k$ and 
+\begin{align}
+\min_{x\in C\subset\mathbb{R}^{n_{\ell-1}}}\psi_{\ell-1}(x) & :=f_{\ell-1}(x)+\left\langle v_{\ell-1},x-Ry_{\ell,k}\right\rangle ,\label{eq:coarse-model-1}\\
+v_{\ell-1} & :=-\nabla f_{\ell-1}(Ry_{\ell,k})+R\nabla f_{\ell}(y_{\ell,k}),\label{eq:coarse-model-2}
+\end{align}
+which is based on a linear modification of the coarse grid objective
+$f_{\ell-1}$. In the following, we simplify notation by dropping
+the level indices $\ell,\ell-1$. The goal of the coarse grid model
+is to determine a gradient-like descent direction in an efficient
+way using a much smaller number of coarse grid variables . For the
+\emph{initial }iterate $x_{0}:=Ry_{k}$ on the coarse grid, we have
+\[
+\nabla\psi(x_{0})=R\nabla f(y_{k}).
+\]
+This property, also known as the \emph{first-order coherence condition},
+ensures that a critical point of the objective function on the fine
+grid is also a critical point of the coarse model when transferred
+to the coarse grid. The update for $y_{k+1}\in\mathbb{R}^{n_{\ell}}$
+is then defined as
+\begin{align}
+y_{k+1} & =y_{k}+\alpha_{k}d,\qquad\alpha_{k}>0,\label{eq:coarse-update}\\
+d & =P(x_{\ast}-Ry_{k}),\nonumber 
+\end{align}
+where $x_{\ast}$ is a solution to the coarse model (\ref{eq:coarse-model-1}).
+Note that $x_{\ast}$ is typically replaced by an \emph{inexact }solution
+obtained by some iterative method. The step size $\alpha_{k}$ is
+selected through \emph{line search} such as the Armijo condition.
+\begin{remark}
+By using the above model recursively, we can apply it to more than
+2 levels. Then, we have $v_{0}\equiv0$ on level $\ell=0$, and $v_{\ell}=\sum_{i=1}^{\ell}v_{i}$
+on level $\ell$. 
+\end{remark}
+
+
+\paragraph{Relation to second order models.}
+
+The coarse model $\psi$ incorproates both first order information
+of the fine objective, and second order information of the coarse
+objective. Indeed, for $f\in C^{2}(\mathbb{R}^{n_{\ell}})$, $g\in C^{2}(\mathbb{R}^{n_{\ell-1}})$
+and $x_{0}:=Ry_{k}$ we can write:
+\begin{align*}
+\psi(x) & =g(x)-g(x_{0})-\left\langle \nabla g(x_{0})-R\nabla f(y_{k}),x-x_{0}\right\rangle +g(x_{0})\\
+ & =g(x_{0})+\left\langle R\nabla f(y_{k}),x-x_{0}\right\rangle +D_{g}(x,x_{0})\\
+ & =g(x_{0})+\left\langle \nabla f(y_{k}),P(x-x_{0})\right\rangle +D_{g}(x,x_{0})
+\end{align*}
+where $D_{g}(x,x_{0})$ is the Bregman divergence, with
+\begin{align*}
+D_{g}(x,x_{0}) & =g(x)-g(x_{0})-\left\langle \nabla g(x_{0}),x-x_{0}\right\rangle \\
+ & =\frac{1}{2}\left\langle x-x_{0},\nabla^{2}g(\tilde{x})(x-x_{0})\right\rangle ,\qquad\tilde{x}\in\left\{ (1-t)x+tx_{0}\right\} _{t\in[0,1]}.
+\end{align*}
+Hence, the coarse model resembles the quadratic approximation model
+in \emph{single level }optimization,
+\[
+q_{x}(y)=f(x)+\left\langle \nabla f(x),y\right\rangle +\frac{1}{2}\left\langle y,H_{x}y\right\rangle ,
+\]
+where $y:=x-x_{0}$ and $H_{x}\succ0$ is an approximation of $\nabla^{2}f(x)$.
+
+\paragraph{Algebraic formulation.}
+
+\cite{ho_newton-type_2019} apply grid operators to the Hessian of
+the fine problem (\ref{eq:f-function-class}) to the coarse model
+(\ref{eq:coarse-model-1}). In this formulation, only the discretization
+at level $\ell=r$ is used. Setting $y_{k+1}=y_{k}+\alpha_{k}d$ where
+$\alpha_{k}>0$ and
+\[
+d=-P\left[R\nabla^{2}f(y_{k})P\right]^{-1}R\nabla f(y_{k}),
+\]
+they show linear convergence and a finite number of coarse correction
+steps. In Section \ref{sec:Rate-of-Convergence}, we show similar
+results for general coarse objectives in the model (\ref{sec:Multilevel-Optimization}).
+
+\paragraph{Coarse correction condition.}
+
+We adopt the following criteria from \cite{wen_line_2010} for unconstrained
+optimization,
+\begin{align*}
+\|P^{T}\nabla f(x)\| & \geq\kappa\|\nabla f(x)\|\quad\text{and}\quad\|P^{T}\nabla f(x)\|>\epsilon,
+\end{align*}
+where $\kappa\in(0,\min(1,\|P\|))$ and $\epsilon\in(0,1)$. The above
+criteria prevent us from using the coarse model for computing a descent
+direction when $Ry_{k}\approx x_{\ast}$, i.e. the direction $(x_{\ast}-Ry_{k})$
+is approximately zero. 
+
+\paragraph{Box constrained coarse model.}
+
+We now extend the coarse model $\psi$ to box constraints in (\ref{eq:f-function-class}).
+Let $f(y)$ such that $\ell\leq y\leq u$ and $\ell<u$.  We introduce
+\begin{equation}
+\min_{x}\psi(x)\qquad\text{subject to}\quad l_{y_{k},x_{0},P}\leq x\leq u_{y_{k},x_{0},P},\label{eq:box-coarse-model}
+\end{equation}
+where at iteration $k$ the bounds on the coarse level are defined
+as
+\begin{align}
+\left(l_{y_{k},x_{0},P}\right)_{j} & =x_{0,j}+\frac{1}{\|P\|_{\infty}}\max_{i=1,\dots n_{\ell}}\begin{cases}
+(l-y_{k})_{i}, & P_{ij}>0,\\
+(y_{k}-u)_{i}, & P_{ij}<0,
+\end{cases}\label{eq:coarse-box-lower}\\
+\left(u_{y_{k},x_{0},P}\right)_{j} & =x_{0,j}+\frac{1}{\|P\|_{\infty}}\min_{i=1,\dots,n}\begin{cases}
+(u-y_{k})_{i}, & P_{ij}>0,\\
+(y_{k}-l)_{i}, & P_{ij}<0,
+\end{cases}\label{eq:coarse-box-upper}
+\end{align}
+and adopted from \cite{gratton_recursive_2008}. In our notation we
+write $l_{P,k}$ and $u_{P,k}$, respectively. The above definition
+also handle negative elements in $P$ (as in e.g. cubic interpolation).
+The next result states that box constraints are preserved by prolongation
+\cite[Lemma 4.3]{gratton_recursive_2008}. 
+\begin{lemma}
+\label{lem:restricted-box}Let $y,\ell,u\in\mathbb{R}^{n}$ with $l\leq y\leq u$
+and $l<u$. Let $P:\mathbb{R}^{N}\rightarrow\mathbb{R}^{n}$ and
+$l_{P,k}$ and $u_{P,k}$ as defined in (\ref{eq:coarse-box-lower}).
+Consider any $d\in[l_{P,k},u_{P,k}]$\emph{. Then $l\leq y+Pd\leq u$
+holds.}
+\end{lemma}
+
+For the box-constrained problem, we use the following criterion from
+\cite[Note 2]{gratton_recursive_2008}.
+\begin{align*}
+\mu_{k} & :=\left\Vert \Pi_{f}(y_{k}-\nabla f(y_{k})-y_{k}\right\Vert _{2},\\
+\sigma_{k} & :=\left\Vert \Pi_{\psi_{k}}(x_{0}-\nabla\psi(x_{0})-x_{0}\right\Vert ,
+\end{align*}
+where $\Pi_{f}$ and $\Pi_{\psi}$ are Euclidean projection on the
+constraints of $f$ and $\psi_{k}$, respectively. Then if $\sigma_{k}\geq\kappa\mu_{k}$
+holds for some constant $\kappa\in(0,1)$, we may take a coarse correction
+step. 
+\begin{remark}
+By first-order coherency, we have $\nabla\psi(x_{0})=R\nabla f(y_{k})$,
+and so if $\nabla f(y_{k})$ is in the null space of $R$, then $\sigma_{k}=0$.
+\end{remark}
+
+To adapt to the constraints, the step size $\alpha_{k}$ in the update
+(\ref{eq:coarse-update}) is selected with \emph{projected line search},
+e.g. Armijo along the projection arc \cite[p.227-230]{bertsekasNonlinearProgramming1995}.
+However, Lemma \ref{lem:restricted-box} allows choosing $\alpha_{k}\equiv1$.
+
 \section{Rate of Convergence}\label{sec:Rate-of-Convergence}
+
+\subsection{Skeleton}
 \begin{itemize}
 \item Sufficient decrease lemma + proof (main result)
 \item (Sub)linear rate of convergence
@@ -129,6 +281,8 @@ by the term $v_{\ell}$ (in level $\ell=0$, $v\equiv0$)
 \end{itemize}
 
 \section{Experiments}\label{sec:Experiments}
+
+\subsection{Skeleton}
 \begin{itemize}
 \item Application to discrete tomography
 \begin{itemize}
