@@ -13,6 +13,8 @@
 *.tex text
 *.lyx text
 *.bib text
+*.bst text
+*.cls text
 
 # Declare files that will always have CRLF line endings on checkout.
 #*.sln text eol=crlf

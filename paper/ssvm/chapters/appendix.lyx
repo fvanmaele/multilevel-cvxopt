@@ -1,0 +1,332 @@
+#LyX 2.4 created this file. For more info see https://www.lyx.org/
+\lyxformat 620
+\begin_document
+\begin_header
+\save_transient_properties true
+\origin unavailable
+\textclass llncs
+\begin_preamble
+\usepackage{bbm}
+\end_preamble
+\use_default_options true
+\master ../nemo_ssvm_2024.lyx
+\begin_modules
+todonotes
+algorithm2e
+\end_modules
+\maintain_unincluded_children no
+\language american
+\language_package default
+\inputencoding utf8
+\fontencoding auto
+\font_roman "default" "default"
+\font_sans "default" "default"
+\font_typewriter "default" "default"
+\font_math "auto" "auto"
+\font_default_family default
+\use_non_tex_fonts false
+\font_sc false
+\font_roman_osf false
+\font_sans_osf false
+\font_typewriter_osf false
+\font_sf_scale 100 100
+\font_tt_scale 100 100
+\use_microtype false
+\use_dash_ligatures true
+\graphics default
+\default_output_format default
+\output_sync 0
+\bibtex_command default
+\index_command default
+\float_placement class
+\float_alignment class
+\paperfontsize default
+\spacing single
+\use_hyperref false
+\papersize default
+\use_geometry false
+\use_package amsmath 1
+\use_package amssymb 1
+\use_package cancel 1
+\use_package esint 1
+\use_package mathdots 1
+\use_package mathtools 1
+\use_package mhchem 1
+\use_package stackrel 1
+\use_package stmaryrd 1
+\use_package undertilde 1
+\cite_engine basic
+\cite_engine_type default
+\biblio_style plain
+\use_bibtopic false
+\use_indices false
+\paperorientation portrait
+\suppress_date false
+\justification true
+\use_refstyle 1
+\use_formatted_ref 0
+\use_minted 0
+\use_lineno 0
+\index Index
+\shortcut idx
+\color #008000
+\end_index
+\leftmargin 4cm
+\topmargin 4cm
+\rightmargin 4cm
+\bottommargin 4cm
+\secnumdepth 3
+\tocdepth 3
+\paragraph_separation indent
+\paragraph_indentation default
+\is_math_indent 0
+\math_numbering_side default
+\quotes_style english
+\dynamic_quotes 0
+\papercolumns 1
+\papersides 1
+\paperpagestyle default
+\tablestyle default
+\tracking_changes false
+\output_changes true
+\change_bars false
+\postpone_fragile_content true
+\html_math_output 0
+\html_css_as_file 0
+\html_be_strict false
+\docbook_table_output 0
+\docbook_mathml_prefix 1
+\end_header
+
+\begin_body
+
+\begin_layout Standard
+We use the following 
+\emph on
+growth property 
+\emph default
+for strongly convex functions 
+\begin_inset CommandInset citation
+LatexCommand cite
+after "Corollary 2.2.1"
+key "nesterov_lectures_2018"
+literal "false"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Lemma
+\begin_inset CommandInset label
+LatexCommand label
+name "lem:growth-property"
+
+\end_inset
+
+Let 
+\begin_inset Formula $f\in\mathscr{S}_{\mu}^{1}(\mathbb{R}^{n})$
+\end_inset
+
+ and 
+\begin_inset Formula $\nabla f(x^{\ast})=0$
+\end_inset
+
+.
+ Then 
+\begin_inset Formula $f(x)\geq f(x^{\ast})+\frac{1}{2}\mu\|x-x^{\ast}\|^{2}$
+\end_inset
+
+ for all 
+\begin_inset Formula $x\in\mathbb{R}^{n}$
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Subsection*
+Proof of Lemma 
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "lem:coarse-decrease"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Itemize
+By Lemma 
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "lem:coarse-descent-direction"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ and Lemma 
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "lem:growth-property"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+\begin_inset Formula 
+\begin{align*}
+\left\langle \nabla f_{h,k},\hat{d}_{h,k}\right\rangle  & \leq\phi_{H,\ast}-\phi_{H,0}\leq-\frac{m_{H}}{2}\|x_{H,\ast}-x_{H,0}\|^{2}
+\end{align*}
+
+\end_inset
+
+By Lipschitz continuity of 
+\begin_inset Formula $\nabla\phi_{H}$
+\end_inset
+
+,
+\begin_inset Formula 
+\begin{align*}
+\|x_{H,0}-x_{H,\ast}\| & \geq\frac{1}{M_{H}}\|\nabla\phi_{H,0}-\nabla\phi_{H,\ast}\|_{\ast}=\frac{1}{M_{H}}\|\nabla\phi_{H,0}\|_{\ast}
+\end{align*}
+
+\end_inset
+
+and therefore
+\begin_inset Formula 
+\begin{align}
+\left\langle \nabla f_{h,k},\hat{d}_{h,k}\right\rangle  & \leq-\frac{m_{H}}{2M_{H}^{2}}\|\nabla\phi_{H,0}\|_{\ast}^{2}\label{eq:lemma-descent-1}
+\end{align}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Itemize
+Let 
+\begin_inset Formula $\tilde{d}_{h,k}\equiv x_{H,\ast}-x_{H,0}$
+\end_inset
+
+.
+ We have 
+\begin_inset Formula 
+\[
+\|\hat{d}_{h,k}\|^{2}=\|P\tilde{d}_{h,k}\|^{2}\leq\|P\|^{2}\|\tilde{d}_{h,k}\|^{2}\leq\omega^{2}\|x_{H,\ast}-x_{H,0}\|^{2}
+\]
+
+\end_inset
+
+By strong convexity of 
+\begin_inset Formula $\phi_{H}$
+\end_inset
+
+,
+\begin_inset Formula 
+\begin{align*}
+\|x_{H,\ast}-x_{H,0}\|^{2} & \leq\frac{1}{m_{H}^{2}}\|\nabla\phi_{H,0}\|_{\ast}^{2}
+\end{align*}
+
+\end_inset
+
+by 
+\begin_inset CommandInset citation
+LatexCommand cite
+after "Theorem 2.1.10"
+key "nesterov_lectures_2018"
+literal "false"
+
+\end_inset
+
+ and therefore
+\begin_inset Formula 
+\begin{equation}
+\|\hat{d}_{h,k}\|^{2}\leq\frac{\omega^{2}}{m_{H}^{2}}\|\nabla\phi_{H,0}\|_{\ast}^{2}.\label{eq:lemma-descent-2}
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Itemize
+By first-order coherency (
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "eq:first-order-coherence"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+) and the condition for a coarse correction step,
+\begin_inset Formula 
+\begin{equation}
+\|\nabla\phi_{H,0}\|^{2}=\|R\nabla f_{h,k}\|^{2}\geq\kappa^{2}\|\nabla f_{h,k}\|^{2}.\label{eq:lemma-descent-3}
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Itemize
+By the condition for a coarse correction step,
+ 
+\begin_inset Formula $c_{k}:=\left\langle \hat{d}_{h,k},\nabla f_{h,k}\right\rangle <0$
+\end_inset
+
+ and 
+\begin_inset Formula $\|\nabla\phi_{H,0}\|>0$
+\end_inset
+
+.
+ By Lemma 
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "lem:armijo-descent"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ the Armijo line search terminates with 
+\begin_inset Formula 
+\begin{align*}
+\alpha_{h,k} & \geq\frac{2\beta(\rho_{1}-1)}{M_{h}\|\hat{d}_{h,k}\|_{2}^{2}}c_{k}\\
+(\ref{eq:lemma-descent-2})\qquad & \geq\frac{2\beta(\rho_{1}-1)}{\|\nabla\phi_{H,0}\|_{2}^{2}}\frac{m_{H}^{2}}{M_{h}\omega^{2}}c_{k}\\
+-c_{k}>c_{k}(\rho_{1}-1)>-\frac{1}{2}c_{k}\qquad & >\frac{-\beta}{\|\nabla\phi_{H,0}\|_{2}^{2}}\frac{m_{H}^{2}}{M_{h}\omega^{2}}c_{k}
+\end{align*}
+
+\end_inset
+
+Therefore by the Armijo condition,
+\begin_inset Formula 
+\begin{align*}
+f_{h}(x_{h,k}+\alpha_{h,k}\hat{d}_{h,k})-f_{h,k} & \leq\rho_{1}\alpha_{h,k}c_{k}\\
+ & \leq-\rho_{1}\beta\frac{1}{\|\nabla\phi_{H,0}\|_{2}^{2}}\frac{m_{H}^{2}}{M_{h}\omega^{2}}c_{k}^{2}\\
+(\ref{eq:lemma-descent-1})\qquad & \leq-\rho_{1}\beta\frac{1}{\|\nabla\phi_{H,0}\|_{2}^{2}}\frac{m_{H}^{3}}{M_{h}M_{H}^{2}\omega^{2}}\|\nabla\phi_{H,0}\|_{2}^{4}\\
+(\ref{eq:lemma-descent-3})\qquad & \leq-\rho_{1}\beta\frac{m_{H}^{3}\kappa^{2}}{M_{h}M_{H}^{2}\omega^{2}}\|\nabla f_{h,k}\|_{2}^{2}
+\end{align*}
+
+\end_inset
+
+
+\end_layout
+
+\end_body
+\end_document

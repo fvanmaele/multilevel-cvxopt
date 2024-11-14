@@ -1,0 +1,48 @@
+In this paper we consider optimization problems of the type
+\begin{equation}
+\min_{x\in C\subseteq\mathbb{R}^{n}}f(x),\qquad f\in\mathscr{S}_{\mu,L}^{2,1}(C)\label{eq:f-function-class}
+\end{equation}
+where $\mathscr{S}_{\mu,L}^{2,1}(C)$ is the class of twice-differentiable,
+$\mu$-strongly-convex functions with $L$-Lipschitz gradient on a
+closed convex set $C$. We assume the problem $f$ has an inherent
+``geometry'' in the sense that multiple grid sizes $n,\nicefrac{n}{2},\nicefrac{n}{4},\dots$
+are used for discretizing the domain with different resolutions. Besides
+computational savings from solving \emph{coarse} problems at lower
+dimensions, these problems have better conditioning than their higher
+resolution counterparts. Strict requirements on $f$ allows formulating
+precise convergence results; however, multilevel techniques can be
+applied to general smooth convex problems, or problems where the constants
+$L,\mu$ are unknown. \emph{Line search }techniques are then employed
+to ensure sufficient decrease of $f$ in each step.
+
+\subsubsection*{Related work.}
+
+Seminal work on unconstrained smooth multilevel optimization includes
+\cite{nash_multigrid_2000,gratton_recursive_2008-1,wen_line_2010}.
+These ideas were extended for box-constrained and simplex optimization
+in \cite{mohammed_multigrid_2016,gratton_recursive_2008,gratton_numerical_2008}.
+Convergence results for the unconstrained case under assumption (\ref{eq:f-function-class})
+were formulated in \cite{ho_newton-type_2019}, for specific coarse
+problems $f_{1},\dots f_{r}$ that only depend on the objective $f=f_{0}$.
+We extend these results for \emph{general }coarse problems.
+
+\subsubsection*{Contribution and organization.}
+
+Section \ref{sec:Multilevel-Optimization} introduces essential concepts
+of multilevel optimization, and relates the coarse model to a quadratic
+approximation of the objective. Section \ref{sec:Rate-of-Convergence}
+we discuss the convergence for multilevel optimization in the unconstrained
+case, building on \cite{ho_newton-type_2019}. In Section \ref{sec:Experiments},
+our large-scale experiments show that the multilevel approach is on
+par with L-BFGS-B \cite{liu_limited_1989,byrd_limited_1995,zhu_algorithm_1997},
+and holds potential for further elaboration.
+
+\subsubsection*{Basic notation.}
+
+$\left\langle \cdot,\cdot\right\rangle $ denotes the standard inner
+product on $\mathbb{R}^{n}$, $\nabla f$ the gradient and $\nabla^{2}f$
+the Hessian of a sufficiently differentiable function $f:\mathbb{R}^{n}\rightarrow\mathbb{R}$.
+We denote componentwise multiplication of vectors by $uv=(u_{1}v_{1},\dots,u_{n}v_{n})^{\perp}$
+and, for strictly positive vectors $v\in\mathbb{R}_{++}^{n}$, componentwise
+division by $\frac{u}{v}$. Like-wise, the functions $e^{x}$ and
+$\log x$ apply componentwise to a vector $x$.
