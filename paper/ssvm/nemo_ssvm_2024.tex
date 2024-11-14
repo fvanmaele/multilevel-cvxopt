@@ -1,44 +1,123 @@
-%% LyX 2.4.2.1 created this file.  For more info, see https://www.lyx.org/.
-%% Do not edit unless you really know what you are doing.
-\documentclass[american]{llncs}
-\PassOptionsToPackage{obeyFinal}{todonotes}
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage{xcolor}
-\usepackage{units}
-\usepackage{mathrsfs}
-\usepackage{algorithm2e}
+%%%%%%%%%%%%%%%%%%%%%%% file typeinst.tex %%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% This is the LaTeX source for the instructions to authors using
+% the LaTeX document class 'llncs.cls' for contributions to
+% the Lecture Notes in Computer Sciences series.
+% http://www.springer.com/lncs       Springer Heidelberg 2006/05/04
+%
+% It may be used as a template for your own input - copy it
+% to a new file with a new name and use it as the basis
+% for your article.
+%
+% NB: the document class 'llncs' has its own and detailed documentation, see
+% ftp://ftp.springer.de/data/pubftp/pub/tex/latex/llncs/latex2e/llncsdoc.pdf
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\documentclass[runningheads,a4paper]{llncs}
+
+% \usepackage{amssymb}
+% \setcounter{tocdepth}{3}
+% \usepackage{url}
+% \usepackage{tabularx}
+% \usepackage[utf8x]{inputenc}
+% \usepackage{subfig}
+% \usepackage{soul}
+% \usepackage{capt-of}% or \usepackage{caption}
+% \usepackage{booktabs}
+% \usepackage{varwidth}
+% \usepackage{algpascal}
+% \usepackage{bbm}
+
+
+\usepackage[draft]{changes} % draft, final
+
+\definechangesauthor[name={Stefania Petra}, color=orange]{SP}
+\definechangesauthor[name={Ferdinand-Joseph Vanmaele}, color=blue]{FV}
+
+%%%%%%%%%%%%%%%%%%%%%%
+% Please add your definition to mark changes and comments
+% -> https://ftp.fau.de/ctan/macros/latex/contrib/changes/changes.english.pdf
+%%%%%%%%%%%%%%%%%%%%%%
+
+\usepackage{floatrow}
 \usepackage{todonotes}
-\usepackage{amsmath}
-\usepackage{amssymb}
-\PassOptionsToPackage{normalem}{ulem}
-\usepackage{ulem}
-
-\makeatletter
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% LyX specific LaTeX commands.
-\providecolor{lyxadded}{rgb}{0,0,1}
-\providecolor{lyxdeleted}{rgb}{1,0,0}
-%% Change tracking with ulem and xcolor: base macros
-\DeclareRobustCommand{\mklyxadded}[1]{\textcolor{lyxadded}\bgroup#1\egroup}
-\DeclareRobustCommand{\mklyxdeleted}[1]{\textcolor{lyxdeleted}\bgroup\mklyxsout{#1}\egroup}
-\DeclareRobustCommand{\mklyxsout}[1]{\ifx\\#1\else\sout{#1}\fi}
-%% Change tracking with ulem and xcolor: ct markup
-\DeclareRobustCommand{\lyxadded}[4][]{\mklyxadded{#4}}
-\DeclareRobustCommand{\lyxdeleted}[4][]{\mklyxdeleted{#4}}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% User specified LaTeX commands.
+\usepackage{graphicx}
+\usepackage{subcaption}
+\captionsetup{compatibility=false}
+\usepackage{amsmath,amssymb,bbold,scalerel}
+\usepackage{mathrsfs}
+\usepackage{color}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage[ruled,linesnumbered,vlined,algosection]{algorithm2e}
+%\usepackage{enumitem}
+\usepackage{enumerate}
+\usepackage{tikz} % To generate the plot from csv
+\usepackage{pgfplots}
+\pgfplotsset{compat=newest} % Allows to place the legend below plot
+\usepackage[nomessages]{fp}
+\usepackage[percent]{overpic}
+\usepackage{nicefrac}
 \usepackage{bbm}
+\input{LatexDefinitions.tex}
 
-\makeatother
+\newfloatcommand{capbtabbox}{table}[][\FBwidth]
+%\titleformat*{\section}{\large\bfseries}
+%\titleformat*{\subsection}{\normalsize\bfseries}
+\newcommand{\keywords}[1]{\par\addvspace\baselineskip
+\noindent\keywordname\enspace\ignorespaces#1}
 
-\usepackage{babel}
+%%%\numberwithin{equation}{section}
+%%%\numberwithin{figure}{section}
+
+\newcommand\SSVMreviewversion{
+  \usepackage{lineno}
+  \usepackage{color}
+  
+
+  \renewcommand\thelinenumber{\color[rgb]{0.2,0.5,0.8}\normalfont\sffamily\scriptsize\arabic{linenumber}\color[rgb]{0,0,0}}
+  \renewcommand\makeLineNumber {\hss\thelinenumber\ \hspace{6mm} \rlap{\hskip\textwidth\ \hspace{6.5mm}\thelinenumber}} 
+  \linenumbers
+}
+
+%
+% Please activate this command (\SSVMreviewversion) for a draft
+% version of your manuscript which will be used during the review
+% process.
+% DO NOT USE this command for the camera ready version of your paper.
+%
+\SSVMreviewversion
+
+
 \begin{document}
+
+\mainmatter
+
+%
+% Insert your submission number here
+%
+\def\SSVM20SubNumber{1}  
+
+%
+% Replace with your title
+%
+%\title{Author Guidelines for SSVM Submission}
 \title{Newton-Type Multilevel Convex Optimization}
+
 \author{Ferdinand-Joseph Vanmaele, Stefania Petra}
 \institute{Mathematical Imaging Group, Institute of Mathematics, University of
-Augsburg}
+  Augsburg}
+
 \maketitle
+
+\newcommand\blfootnote[1]{%
+  \begingroup
+  \renewcommand\thefootnote{}\footnote{#1}%
+  \addtocounter{footnote}{-1}%
+  \endgroup
+}
+
 \begin{abstract}
 We study multilevel techniques for solving structured optimization
 problems $f$, inspired by multigrid methods for solving linear systems
@@ -80,9 +159,6 @@ to converge rapidly when far removed from the solution, outperforming
 state-of-the-art methods. When approaching the solution, methods with
 superlinear convergence prove more effective.
 
-\bibliographystyle{plain}
-\bibliography{SSVM2024}
-
 \begin{figure}[h]
 \missingfigure{}
 
@@ -92,6 +168,16 @@ forward relative error (right column)}
 \end{figure}
 
 
-\appendix
+\section*{Appendix}
 \input{chapters/appendix.tex}
+
+\bibliographystyle{splncs}
+\bibliography{bibliography}
+
+
 \end{document}
+
+%%% Local Variables:
+%%% mode: LaTeX
+%%% TeX-master: t
+%%% End:

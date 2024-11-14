@@ -24,20 +24,20 @@ $c>0$,\footnote{Without loss of generality, we take $c\equiv1$ to simplify the n
 for the analysis.} and the prolongation operator $P$ has full column rank $n$.
 
 \begin{algorithm}
-\textbf{initialization:} Set $i=0$ and choose initial point $x$, two grids, transfer operators $R$ and $P$ and a coarse representation $g$ of the objective. \\
+\textbf{initialization:} Set $i=0$ and choose initial point $x$, two grids, transfer operators $R$ and $P$ and a coarse representation $g$ of the objective.
 \Repeat{a stopping rule is met.} {
   \If{condition to use coarse model is satisfied at x} {
-    Define coarse model $\psi(Ry,g,R\nabla f(y))$.\tcc*{coarse model} \\
-    Find a descent direction $\hat{d}$ w.r.t. the fine objective $f$ at $y$ using $\psi$. \\
-    Set $d=P\ol{d}$. \\
+    Define coarse model $\psi(Ry,g,R\nabla f(y))$.\tcc*{coarse model}
+    Find a descent direction $\hat{d}$ w.r.t. the fine objective $f$ at $y$ using $\psi$.
+    Set $d=P\hat{d}$.
     Find $\alpha>0$ such that $f(x+\alpha d) < f(x)$. \tcc*{line search}
-    $x \leftarrow x+ \alpha d$.} \\
+    $x \leftarrow x+ \alpha d$.
   }\Else{
   Apply one iteration of the monotone fine level algorithm to find $x^+$ with $f(x^+)< f(x)$ and update
-  $x \leftarrow x^+$. \\
+  $x \leftarrow x^+$.
   }
   Increment $i \leftarrow i+1$.
-}
+  }
 \caption{MLS (2-level) \cite{ho_newton-type_2019,wen_line_2010}}\label{alg:Two-level-algorithm}
 \end{algorithm}
 
