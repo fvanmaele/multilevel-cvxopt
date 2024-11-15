@@ -15,8 +15,8 @@ data2 <- data %>%
 library(ggplot2)
 keys2 <- c("NewtonArmijo", "NewtonWolfe")
 ggplot(data2 %>% filter(Method %in% keys2), aes(x = Problem, y = f_grad, fill = Method)) + 
-    geom_point(aes(color = Method)) + coord_flip() + scale_y_log10()
+    geom_point(aes(color = Method)) + coord_flip() + scale_y_log10() + theme_bw()
 
 keys3 <- c("GDArmijo", "GDWolfe")
 ggplot(data2 %>% filter(Method %in% keys3), aes(x = Problem, y = f_grad, fill = Method)) + 
-    geom_point(aes(color = Method)) + coord_flip() + scale_y_log10()
+    geom_point(aes(color = Method)) + coord_flip() + scale_y_log10() + theme_bw()

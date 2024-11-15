@@ -15,21 +15,21 @@ klo_reg <- data_tidy %>% filter(Problem == 'KLO_reg') %>% mutate(Problem = NULL)
 library(ggplot2)
 
 nnls %>% ggplot(aes(x=method, y=x_prime_diff)) + scale_y_log10() + 
-    geom_boxplot(fill='#A4A4A4') + ylab('FRE')
+    geom_boxplot(fill='#A4A4A4') + ylab('FRE') + theme_bw()
 nnls %>% ggplot(aes(x=method, y=process_time)) + scale_y_log10() + 
-    geom_boxplot(fill='#A4A4A4') + ylab('Execution time')
+    geom_boxplot(fill='#A4A4A4') + ylab('Execution time') + theme_bw()
 
 nnls_reg %>% ggplot(aes(x=method, y=x_prime_diff)) + scale_y_log10() + 
-    geom_boxplot(fill='#A4A4A4') + ylab('FRE')
+    geom_boxplot(fill='#A4A4A4') + ylab('FRE') + theme_bw()
 nnls_reg %>% ggplot(aes(x=method, y=process_time)) + scale_y_log10() + 
-    geom_boxplot(fill='#A4A4A4') + ylab('Execution time')
+    geom_boxplot(fill='#A4A4A4') + ylab('Execution time') + theme_bw()
 
 klo %>% ggplot(aes(x=method, y=x_prime_diff)) + scale_y_log10() + 
-    geom_boxplot(fill='#A4A4A4') + ylab('FRE')
+    geom_boxplot(fill='#A4A4A4') + ylab('FRE') + theme_bw()
 klo %>% ggplot(aes(x=method, y=process_time)) + scale_y_log10() + 
-    geom_boxplot(fill='#A4A4A4') + ylab('Execution time')
+    geom_boxplot(fill='#A4A4A4') + ylab('Execution time') + theme_bw()
 
 klo_reg %>% ggplot(aes(x=method, y=x_prime_diff)) + scale_y_log10() + 
-    geom_boxplot(fill='#A4A4A4') + ylab('FRE')
+    geom_boxplot(fill='#A4A4A4') + ylab('FRE') + theme_bw()
 klo_reg %>% ggplot(aes(x=method, y=process_time)) + scale_y_log10() + 
-    geom_boxplot(fill='#A4A4A4') + ylab('Execution time')
+    geom_boxplot(fill='#A4A4A4') + ylab('Execution time') + theme_bw()

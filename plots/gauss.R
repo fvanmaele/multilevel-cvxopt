@@ -28,24 +28,24 @@ methods <- c('ADMM', 'BFGS', 'L-BFGS', 'GDWolfe', 'HybridWolfe', 'NewtonWolfe')
 
 bpdn1 %>% filter(Method %in% methods) %>% 
     ggplot(aes(x=Method, y=x_forward_p)) + scale_y_log10() + 
-    geom_boxplot(fill='#A4A4A4') + ylab('FRE') + ggtitle('Theta = 0.005')
+    geom_boxplot(fill='#A4A4A4') + ylab('FRE') + ggtitle('Theta = 0.005') + theme_bw()
 
 bpdn1 %>% filter(Method %in% methods) %>% 
     ggplot(aes(x=Method, y=process_time)) + scale_y_log10() + 
-    geom_boxplot(fill='#A4A4A4') + ylab('Execution time') + ggtitle('Theta = 0.005')
+    geom_boxplot(fill='#A4A4A4') + ylab('Execution time') + ggtitle('Theta = 0.005') + theme_bw()
 
 bpdn2 %>% filter(Method %in% methods) %>% 
     ggplot(aes(x=Method, y=x_forward_p)) + scale_y_log10() + 
-    geom_boxplot(fill='#A4A4A4') + ylab('FRE') + ggtitle('Theta = 0.02')
+    geom_boxplot(fill='#A4A4A4') + ylab('FRE') + ggtitle('Theta = 0.02') + theme_bw()
 
 bpdn2 %>% filter(Method %in% methods) %>% 
     ggplot(aes(x=Method, y=process_time)) + scale_y_log10() + 
-    geom_boxplot(fill='#A4A4A4') + ylab('Execution time') + ggtitle('Theta = 0.02')
+    geom_boxplot(fill='#A4A4A4') + ylab('Execution time') + ggtitle('Theta = 0.02') + theme_bw()
 
 bpdn3 %>% filter(Method %in% methods) %>% 
     ggplot(aes(x=Method, y=x_forward_p)) + scale_y_log10() + 
-    geom_boxplot(fill='#A4A4A4') + ylab('FRE') + ggtitle('Theta = 0.1')
+    geom_boxplot(fill='#A4A4A4') + ylab('FRE') + ggtitle('Theta = 0.1') + theme_bw()
 
 bpdn3 %>% filter(Method %in% methods) %>% 
     ggplot(aes(x=Method, y=process_time)) + scale_y_log10() + 
-    geom_boxplot(fill='#A4A4A4') + ylab('Execution time') + ggtitle('Theta = 0.1')
+    geom_boxplot(fill='#A4A4A4') + ylab('Execution time') + ggtitle('Theta = 0.1') + theme_bw()
