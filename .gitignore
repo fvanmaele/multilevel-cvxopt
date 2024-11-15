@@ -2,5 +2,12 @@
 *.pyc
 *.log
 *.aux
+*.bbl
+*.blg
+*.dvi
+*.fdb_latexmk
+*.fls
+*.loc
+*.soc
 *~
 *#
