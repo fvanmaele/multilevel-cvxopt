@@ -1,27 +1,27 @@
-We assume that images are discretized on $n=N\times N$ points \todo[inline]{Use different notation; $N$ is already used for the coarse grid dimension
-in the two-level algorithm}in a two dimensional domain in $\mathbb{R}^{2}$. Using the one-dimensional
+We assume that images are discretized on $n=n_1\times n_2$ points 
+in a two dimensional domain in $\mathbb{R}^{2}$. Using the one-dimensional
 discrete derivative operator $\partial_{d}:\mathbb{R}^{d}\rightarrow\mathbb{R}^{d}$,
 $(\partial_{d})_{ij}=-1$ if $i=j<d$, $(\partial_{d})_{ij}=+1$ if
 $j=i+1\leq d$ and $(\partial_{d})_{ij}=0$ otherwise, along each
-spatial direction, we define the discrete gradient matrix of an $N\times N$
+spatial direction, we define the discrete gradient matrix of an $n_1\times n_2$
 discrete image by $D:=\begin{pmatrix}D_{1}\\
 D_{2}
-\end{pmatrix}=\begin{pmatrix}\partial_{N}\otimes I_{N}\\
-I_{N}\otimes\partial_{N}
+\end{pmatrix}=\begin{pmatrix}\partial_{n_1}\otimes I_{n_2}\\
+I_{n_1}\otimes\partial_{N}
 \end{pmatrix}$, where $\otimes$ stands for the Kronecker product and $I_{N}$ is
 the identity matrix of dimension $N$. 
 
 \subsubsection*{Data setup.}
 
 We consider the Shepp-Logan phantom of size $n=2048\times2048$ at
-the finest level. $A\in\mathbb{R}^{m\times n}$ is a projection matrix
+the finest level. 
+
+$A\in\mathbb{R}^{m\times n}$ is a projection matrix
 generated with ASTRA-toolbox, with parallel beam projections along
-equidistant angles between 0 and $\pi$. The undersampling rate at
-the fine grid is 2\%. An entry $a_{ij}$ of $A$ holds the length
+equidistant angles between 0 and $\pi$. The undersampling rate at the fine grid is 2\%. 
+An entry $a_{ij}$ of $A$ holds the length
 of the line segment of the $i$-th projection ray passing through
-the $j$-th pixel. \todo[inline]{At every level the width of the sensor-array was set to the grid size,
-so that at each scale every pixel intersects with at least one projection
-ray.}
+the $j$-th pixel.
 
 We consider a total of 9 levels with the coarsest grid $64\times64$,
 with $k=200$ iterations at the finest level, and $k=1$ at coarse
@@ -29,23 +29,23 @@ levels $\ell=1,\dots,8$. For the information transfer between levels
 we set $R=\frac{1}{16}I_{\ell}^{\ell-1}$ and $P=4R^{T}$, where $I_{\ell}^{\ell-1}$
 is the full weighting operator.
 
-\subsubsection*{Unconstrained optimization.}
 
+\subsubsection*{Unconstrained optimization.}
 We consider the problem
 \begin{align*}
 f_{1}(x) & =\min_{x\in\mathbb{R}^{n}}\frac{1}{2}\|Ax-b\|_{2}^{2}+\lambda L_{\delta}(Dx),\qquad\lambda>0,
 \end{align*}
 where $L_{\delta}$ is the Huber function defined by $L_{\delta}(a)=\frac{1}{2}a^{2}$
-for $|a|\leq\delta$, $L_{\delta}(a)=\delta\cdot\left(|a|-\frac{1}{2}\delta\right)$
-otherwise. 
+for $|a|\leq\delta$ and $L_{\delta}(a)=\delta\cdot\left(|a|-\frac{1}{2}\delta\right)$
+otherwise.  
 
 Coarse correction steps use the constants $\kappa=0.47$ and $\epsilon=0.001$.
 Fine correction steps are done with gradient descent with $\min(8,2^{\ell})$
-iterations for $\ell\in\{0,\dots,8\}$. Step sizes are determined
-with Wolfe line search, using $c_{1}=10^{-4}$ and $c_{2}=0.9$.
-
+iterations for $\ell\in\{0,\dots,8\}$. \; Step sizes are determined
+with Wolfe line search, using $c_{1}=10^{-4}$ and $c_{2}=0.9$. \; 
 Results are compared to Gradient descent with Wolfe line search, and
 L-BFGS with 10 correction pairs.
+
 
 \subsubsection*{Constrained optimization.}
 
@@ -58,9 +58,8 @@ to handle measurements $b_{i}\equiv0$.
 
 The parameters for multilevel optimization are as in the unconstrained
 case, except for $\kappa=0.49$, and projected gradient descent for
-fine correction with $2^{\ell}$ iterations for $\ell\in\{0,\dots,8\}$.
+fine correction with $2^{\ell}$ iterations for $\ell\in\{0,\dots,8\}$. \;
 Step sizes are determined with Armijo line search along the projection
-arc, using $c_{1}=10^{-4}$ and $\beta=0.8$.
-
+arc, using $c_{1}=10^{-4}$ and $\beta=0.8$. \;
 Results are compared to Gradient descent with Armijo line search along
 the projection arc, and L-BFGS-B with 10 correction pairs.

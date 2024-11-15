@@ -1,6 +1,5 @@
-We use the following \emph{growth property }for strongly convex functions
-\cite[Corollary 2.2.1]{nesterov_lectures_2018}.
-\begin{lemma}
+We use the following \emph{growth property }for strongly convex functions.
+\begin{lemma}[{\cite[Corollary 2.2.1]{nesterov_lectures_2018}}]
 \label{lem:growth-property}Let $f\in\mathscr{S}_{\mu}^{1}(\mathbb{R}^{n})$
 and $\nabla f(x^{\ast})=0$. Then $f(x)\geq f(x^{\ast})+\frac{1}{2}\mu\|x-x^{\ast}\|^{2}$
 for all $x\in\mathbb{R}^{n}$.
@@ -8,6 +7,7 @@ for all $x\in\mathbb{R}^{n}$.
 
 
 \subsection*{Proof of Lemma \ref{lem:coarse-decrease}}
+
 \begin{itemize}
 \item By Lemma \ref{lem:coarse-descent-direction} and Lemma \ref{lem:growth-property},
 \begin{align*}
@@ -55,3 +55,20 @@ f_{h}(x_{h,k}+\alpha_{h,k}\hat{d}_{h,k})-f_{h,k} & \leq\rho_{1}\alpha_{h,k}c_{k}
 \end{align*}
 \end{itemize}
 
+\subsection*{Proof of Theorem \ref{thm:mls-linear-rate}}
+
+By strong convexity of $f_{h}$, we have
+\begin{align*}
+f_{h,k}-f_{h,\ast} & \leq\frac{1}{2m_{h}}\|\nabla f_{h,k}\|^{2}.
+\end{align*}
+Combing this with Lemma \ref{lem:mls-decrease} yields for $k\geq1$
+\begin{align*}
+(f_{h,k-1}-f_{h,\ast})-(f_{h,k}-f_{h,\ast}) & =f_{h,k-1}-f_{h,k}\\
+ & \geq\Lambda\|\nabla f_{h,k-1}\|_{2}^{2}\\
+ & \geq2m_{h}\Lambda(f_{h,k-1}-f_{h,\ast})
+\end{align*}
+or equivalently, 
+\begin{align*}
+f_{h,k}-f_{h,\ast} & \leq(1-2m_{h}\Lambda)(f_{h,k-1}-f_{h,\ast})\\
+ & \leq\cdots\leq(1-2m_{h}\Lambda)^{k}(f_{h,0}-f_{h,\ast}).
+\end{align*}

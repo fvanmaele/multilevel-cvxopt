@@ -60,6 +60,7 @@
 \usepackage[percent]{overpic}
 \usepackage{nicefrac}
 \usepackage{bbm}
+\usepackage{float}
 \input{LatexDefinitions.tex}
 
 \newfloatcommand{capbtabbox}{table}[][\FBwidth]
@@ -91,7 +92,6 @@
 
 
 \begin{document}
-
 \mainmatter
 
 %
@@ -131,25 +131,24 @@ show that the multilevel approach converges rapidly when far away
 from the solution, and performs well compared to state-of-the-art
 methods applied directly to $f_{0}$.
 \end{abstract}
-
-
-\section{Introduction}\label{sec:Introduction}
-
+\section{Introduction}
+\label{sec:Introduction}
 \input{chapters/introduction.tex}
 
-\section{Multilevel Optimization}\label{sec:Multilevel-Optimization}
-
+\section{Multilevel Optimization}
+\label{sec:Multilevel-Optimization}
 \input{chapters/multilevel.tex}
 
-\section{Rate of Convergence}\label{sec:Rate-of-Convergence}
-
+\section{Rate of Convergence}
+\label{sec:Rate-of-Convergence}
 \input{chapters/convergence.tex}
 
-\section{Discrete Tomography}\label{sec:Experiments}
-
+\section{Discrete Tomography}
+\label{sec:Experiments}
 \input{chapters/tomography.tex}
 
-\section{Conclusion}\label{sec:Conclusion}
+\section{Conclusion}
+\label{sec:Conclusion}
 
 In this work we formulated precise convergence results for an unconstrained
 multilevel method with arbitrary coarse objectives. An extension to
@@ -167,12 +166,11 @@ forward relative error (right column)}
 
 \end{figure}
 
+\bibliographystyle{splncs}
+\bibliography{bibliography}
 
 \section*{Appendix}
 \input{chapters/appendix.tex}
-
-\bibliographystyle{splncs}
-\bibliography{bibliography}
 
 
 \end{document}
