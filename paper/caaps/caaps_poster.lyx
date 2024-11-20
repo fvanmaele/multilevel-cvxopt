@@ -561,7 +561,7 @@ We illustrate the algorithm for two levels
 \begin_layout Plain Layout
 \align center
 \begin_inset Graphics
-	filename coarse_step.png
+	filename figures/coarse_step.png
 	width 100col%
 
 \end_inset
@@ -967,7 +967,7 @@ status open
 
 \lang english
 \begin_inset Graphics
-	filename mg_constrained_objective.png
+	filename figures/mg_constrained_objective.png
 	width 100col%
 
 \end_inset
@@ -1004,7 +1004,7 @@ status open
 
 \lang english
 \begin_inset Graphics
-	filename mg_constrained_rec_error.png
+	filename figures/mg_constrained_rec_error.png
 	width 100col%
 
 \end_inset
@@ -1093,7 +1093,7 @@ status open
 
 \begin_layout Plain Layout
 \begin_inset Graphics
-	filename gd_k1_tomo.jpg
+	filename figures/gd_k1_tomo.jpg
 	lyxscale 20
 	width 100col%
 
@@ -1129,7 +1129,7 @@ status open
 
 \begin_layout Plain Layout
 \begin_inset Graphics
-	filename gd_k5_tomo.jpg
+	filename figures/gd_k5_tomo.jpg
 	lyxscale 20
 	width 100col%
 
@@ -1165,7 +1165,7 @@ status open
 
 \begin_layout Plain Layout
 \begin_inset Graphics
-	filename gd_k10_tomo.jpg
+	filename figures/gd_k10_tomo.jpg
 	lyxscale 20
 	width 100col%
 
@@ -1201,7 +1201,7 @@ status open
 
 \begin_layout Plain Layout
 \begin_inset Graphics
-	filename gd_k20_tomo.jpg
+	filename figures/gd_k20_tomo.jpg
 	lyxscale 20
 	width 100col%
 
@@ -1237,7 +1237,7 @@ status open
 
 \begin_layout Plain Layout
 \begin_inset Graphics
-	filename gd_k50_tomo.jpg
+	filename figures/gd_k50_tomo.jpg
 	lyxscale 20
 	width 100col%
 
@@ -1282,7 +1282,7 @@ status open
 
 \begin_layout Plain Layout
 \begin_inset Graphics
-	filename mg_k1_tomo.jpg
+	filename figures/mg_k1_tomo.jpg
 	lyxscale 20
 	width 100col%
 
@@ -1318,7 +1318,7 @@ status open
 
 \begin_layout Plain Layout
 \begin_inset Graphics
-	filename mg_k5_tomo.jpg
+	filename figures/mg_k5_tomo.jpg
 	lyxscale 20
 	width 100col%
 
@@ -1354,7 +1354,7 @@ status open
 
 \begin_layout Plain Layout
 \begin_inset Graphics
-	filename mg_k10_tomo.jpg
+	filename figures/mg_k10_tomo.jpg
 	lyxscale 20
 	width 100col%
 
@@ -1390,7 +1390,7 @@ status open
 
 \begin_layout Plain Layout
 \begin_inset Graphics
-	filename mg_k20_tomo.jpg
+	filename figures/mg_k20_tomo.jpg
 	lyxscale 20
 	width 100col%
 
@@ -1426,7 +1426,7 @@ status open
 
 \begin_layout Plain Layout
 \begin_inset Graphics
-	filename mg_k50_tomo.jpg
+	filename figures/mg_k50_tomo.jpg
 	lyxscale 20
 	width 100col%
 

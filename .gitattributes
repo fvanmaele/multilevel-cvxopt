@@ -7,7 +7,6 @@
 *.py text
 *.R text
 *.txt text
-*.asv text
 *.md text
 *.csv text
 *.tex text
