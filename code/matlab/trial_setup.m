@@ -38,12 +38,15 @@ model.Ph = cell(max_levels-1,1);
 for k = 1:max_levels
   fprintf('level: %d\n',k)
   e = 1/2^(k-1);
+  num_proj = 100;
 
   if strcmp(label,'phantom')
-    [model.xh{k}, model.Ah{k}, model.bh{k}] = GetTomoModel('d',d_fine*e);
+    [model.xh{k}, model.Ah{k}, model.bh{k}] = GetTomoModel( ...
+      'd',d_fine*e,'NumProj',num_proj);
   else
     image_e = imresize(image,e,'nearest');
-    [model.xh{k}, model.Ah{k}, model.bh{k}] = GetTomoModel('d',d_fine*e,'x',image_e(:));
+    [model.xh{k}, model.Ah{k}, model.bh{k}] = GetTomoModel( ...
+      'd',d_fine*e,'x',image_e(:),'NumProj',num_proj);
   end
   [model.mh{k}, model.nh{k}] = size(model.Ah{k});
   [model.Rh{k}, model.Ph{k}] = FullWeightRestrictor(d_fine*e, 'dim', 2);

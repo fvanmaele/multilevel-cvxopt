@@ -115,8 +115,8 @@ function [xhk,out,cb] = MG(level,xhk,vh,model,param)
         % Line search on level objective
         % Goldfarb line search for levels >=2 to ensure descent
         % if level == 1
-        %   [alpha,xhk,phk_new] = LineSearch_Armijo(level_obj,xhk,phk,ghk, ...
-        %      'd',d,'beta',beta,'c1',c1);
+        % [alpha,xhk,phk_new] = LineSearch_Armijo(level_obj,xhk,phk,ghk, ...
+        %       'd',d,'beta',beta,'c1',c1);
         % else
         %   % XXX: make c2 configurable
         %   [alpha,xhk,phk_new] = LineSearch_Armijo(level_obj,xhk,phk,ghk, ...

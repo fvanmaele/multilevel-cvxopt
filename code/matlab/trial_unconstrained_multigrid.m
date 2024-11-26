@@ -19,7 +19,7 @@ end
 
 model.fh = cell(max_levels,1);  % unconstrained objective
 rho    = 0.01;
-lambda = 0.5;
+lambda = 0.2;
 
 for k = 1:max_levels
   model.lh{k} = -Inf(model.nh{k},1);
@@ -44,7 +44,8 @@ x0 = 0.5.*ones(n,1);
 
 options2 = struct;
 options2.MaxIter = max_iter;
-options2.Corr = 10;
+%options2.Corr = 10;
+options2.Corr = 3;
 options2.printEvery = 1;
 
 cb_lbfgsr = Plotter(model.xh{1});
@@ -53,7 +54,8 @@ options2.callback = cb_lbfgsr;
 [x_lbfgsr,fk,state,out_lbfgsr,cb_lbfgsr] = LBFGSR(model.fh{1},x0,[],options2);
 
 %%
-Summarize(sprintf('unconstrained_LBFGS_m10_N%d_%s.csv',d_fine,label), ...
+Summarize(sprintf('../../plots/multilevel/unconstrained_LBFGS_m%d_N%d_%s.csv', ...
+  options2.Corr,d_fine,label), ...
   cb_lbfgsr,out_lbfgsr(:,1),out_lbfgsr(:,3),false(max_iter,1),'LBFGS')
 
 %% L-BFGS with resuming
@@ -79,7 +81,7 @@ options4.callback = cb_gdw;
 [x_gdw,f_gdw,out_gdw,cb_gdw] = GradientDescent(model.fh{1},x0,max_iter,options4);
 
 %%
-Summarize(sprintf('unconstrained_GD_Wolfe_N%d_%s.csv',d_fine,label), ...
+Summarize(sprintf('../../plots/multilevel/unconstrained_GD_Wolfe_N%d_%s.csv',d_fine,label), ...
   cb_gdw,out_gdw(:,1),out_gdw(:,3),false(max_iter,1),'GD_Wolfe')
 
 %%
@@ -88,7 +90,7 @@ function [d] = rec_error(x,x_opt)
 end
 
 nh = length(x0);
-rec_error(model.xh{1},clip(x_lbfgs,0,1))
+rec_error(model.xh{1},clip(x_lbfgsr,0,1))
 rec_error(model.xh{1},clip(x_gdw,0,1))
 imshow(reshape(clip(x_lbfgsr,0,1), sqrt(nh), sqrt(nh)))
 imshow(reshape(clip(x_gdw,0,1),sqrt(nh),sqrt(nh)))
@@ -101,17 +103,15 @@ maxit_outer = cell(max_levels,1);
 % Set different number of iterations for level smoothers
 % XXX: pre-smoother iterations
 factor = 1;
-maxit_level{1} = 1;
-for k = 2:max_levels
+for k = 1:max_levels
+  maxit_level{k} = factor;
   factor = ceil(factor*2);
-  maxit_level{k} = min(8,factor);
-  %maxit_level{k} = factor;
   %maxit_level{k} = 1;
 end
 
 % Set different number of outer iterations for fine and coarse levels
 maxit_outer{1} = max_iter;
-factor = 1;
+%factor = 1;
 for k = 2:max_levels
   %maxit_outer{k} = factor;
   maxit_outer{k} = 1;
@@ -124,7 +124,7 @@ options5.maxInner = maxit_level;
 options5.maxOuter = maxit_outer;
 options5.kappa    = 0.47;
 %param.kappa = @(k) 0.42 * (0.995^k);
-options5.epsilon  = 0.001;
+options5.epsilon  = 1e-3;
 options5.beta     = 0.8;
 options5.c1       = 1e-4;
 
@@ -140,7 +140,7 @@ imshow(reshape(clip(x_mg,0,1), sqrt(length(x0)), sqrt(length(x0))))
 
 %%
 out_mg_c = cellfun(@(x) double(x), out_mg);
-Summarize(sprintf('unconstrained_MG_Wolfe_N%d_%s.csv',d_fine,label), ...
+Summarize(sprintf('../../plots/multilevel/unconstrained_MG_Wolfe_N%d_%s.csv',d_fine,label), ...
   cb_mg,out_mg_c(:,1),out_mg_c(:,3),out_mg_c(:,4),'MG_Wolfe')
 
 %% MG with resumed L-BFGS
@@ -179,7 +179,7 @@ rec_error(model.xh{1},clip(x_mg_lbfgs,0,1))
 
 %%
 out_mg_lbfgs_c = cellfun(@(x) double(x), out_mg_lbfgs);
-Summarize(sprintf('unconstrained_MG_LBFGS_N%d_%s.csv',d_fine,label), ...
+Summarize(sprintf('../../plots/multilevel/unconstrained_MG_LBFGS_N%d_%s.csv',d_fine,label), ...
   cb_mg_lbfgs,out_mg_lbfgs_c(:,1),out_mg_lbfgs_c(:,3),out_mg_lbfgs_c(:,4),'MG_LBFGS')
 
 %% XXX: MG + Quadratic coarse model
