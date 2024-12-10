@@ -113,12 +113,12 @@ MG_write_trial(csv_name,out_mgbox_n,cb_mgbox_n,sprintf('geom. MG-B (%d lev)',max
 
 %% MG (algebraic coarse model)
 param_box_alg2 = struct;
-param_box_alg2.kappa = 0.47;
+param_box_alg2.kappa = 0.45;
 param_box_alg2.max_levels = 2;
 param_box_alg2.max_iter = max_iter;
 param_box_alg2.handle = @MG_Box_qapprox;
 
-[x_amgbox,out_amgbox,cb_amgbox] = MG_Box_trial(x0,lh,uh,model,param_box_alg2);
+[x_amgbox,out_amgbox,cb_amgbox] = MG_trial(x0,lh,uh,model,param_box_alg2);
 
 %%
 csv_name = sprintf('../../plots/multilevel/constrained_MG_Alg_lvl%d_N%d_%s.csv',2,d_fine,label);
@@ -133,7 +133,7 @@ param_box_alg_n.max_levels = max_levels;
 param_box_alg_n.max_iter = max_iter;
 param_box_alg_n.handle = @MG_Box_qapprox;
 
-[x_amgbox_n,out_amgbox_n,cb_amgbox_n] = MG_Box_trial(x0,lh,uh,model,param_box_alg_n);
+[x_amgbox_n,out_amgbox_n,cb_amgbox_n] = MG_trial(x0,lh,uh,model,param_box_alg_n);
 
 %%
 csv_name = sprintf('../../plots/multilevel/constrained_MG_Alg_lvl%d_N%d_%s.csv',max_levels,d_fine,label);
