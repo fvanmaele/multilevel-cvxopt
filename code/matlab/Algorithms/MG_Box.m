@@ -91,7 +91,7 @@ function [xhk,out,cb] = MG_Box(level,xhk,vh,lh,uh,model,param)
       proj_Hk    = @(x) min(uHk, max(lHk, x));
 
       % Criticality measure
-      Ghk = ScaledGradient(xhk,dfhk,lh,uh);
+      %Ghk = ScaledGradient(xhk,dfhk,lh,uh);
       %RGhk_norm = norm(R*Ghk);
 
       %if RGhk_norm >= kappa*norm(Ghk) && RGhk_norm >= Reps
@@ -106,9 +106,6 @@ function [xhk,out,cb] = MG_Box(level,xhk,vh,lh,uh,model,param)
         % Update coarse model for next level
         %vH = gH0 - R*ghk;
         vH = gH0 - Rghk;
-        
-        % Compute new bounds so that P(xH* - xH0) is a feasible step
-        %[lHk,uHk] = BR.call(xH0,lh-xhk,uh-xhk);
 
         % Solve coarse model recursively
         xHp = MG_Box(level+1,xH0,vH,lHk,uHk,model,param);
@@ -136,7 +133,7 @@ function [xhk,out,cb] = MG_Box(level,xhk,vh,lh,uh,model,param)
         if secondOrder
           opts = struct('m', 10, 'maxIts', maxit_level{level}, 'x0', xhk);
           
-          [xhk, obj, ~] = lbfgsb(level_obj,lh,uh,opts);
+          [xhk,obj,~] = lbfgsb(level_obj,lh,uh,opts);
           ssz = nan;
 
           fprintf('fine correction: %d (LBFGS), steps: %d, obj: %e\n', ...
@@ -144,7 +141,7 @@ function [xhk,out,cb] = MG_Box(level,xhk,vh,lh,uh,model,param)
         else
           opts = struct('lineSearch', true);%, 'printEvery', -1);
   
-          [xhk,gdb] = GradientDescentBox(level_obj, ...
+          [xhk,gdb,~] = GradientDescentBox(level_obj, ...
               xhk,lh,uh,maxit_level{level},opts);
           ssz = gdb(:,3);
 

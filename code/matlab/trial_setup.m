@@ -14,7 +14,7 @@ addpath(genpath('Algorithms/'))
 threshold = 1e-9;
 max_levels = 6;
 %max_levels = 9;
-max_iter = 200;
+max_iter = 100;
 %image = im2double(imread('vessel.png'));
 image = imbinarize(imread('../../data/bone.png'));
 image = double(image);

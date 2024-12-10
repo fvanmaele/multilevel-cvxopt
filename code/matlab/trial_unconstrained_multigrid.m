@@ -3,12 +3,18 @@
 
 %% Unconstrained objective
 
-% XXX: use pseudo-huber for second-order methods?
+% TODO: Hessian required for quadratic approximation / NEMO
 function [f,g] = tv_huber(x,A,b,G,rho,lambda)
-  [f,g] = huber_function(G*x,rho);
-  
+  %[f,g] = huber_function(G*x,rho);
+  [f,g] = pseudo_huber(G*x,rho);
   f = 0.5*norm(A*x-b,2)^2 + lambda*sum(f);
   g = A'*(A*x-b) + lambda*G'*g;
+end
+
+% Hesse matrix at point G*x, evaluated at point v
+function [hv] = tv_huber_hess(x,A,G,rho,lambda)
+  hv = pseudo_huber_hess(G*x,rho);
+  hv = @(v) A'*(A*v) + lambda*G'*hv(G*v);  % sparse matrix-matrix product in every evaluation
 end
 
 Gh = cell(max_levels,1);
@@ -31,6 +37,8 @@ end
 rng('default');
 n = model.nh{1};
 x0 = 0.5.*ones(n,1);
+th0 = tv_huber_hess(x0,model.Ah{1},Gh{1},rho,lambda);
+
 
 %% L-BFGS
 % options = struct;
@@ -82,7 +90,7 @@ options4.callback = cb_gdw;
 
 %%
 Summarize(sprintf('../../plots/multilevel/unconstrained_GD_Wolfe_N%d_%s.csv',d_fine,label), ...
-  cb_gdw,out_gdw(:,1),out_gdw(:,3),false(max_iter,1),'GD_Wolfe')
+  cb_gdw,out_gdw(:,1),out_gdw(:,3),false(max_iter,1),'GD')
 
 %%
 function [d] = rec_error(x,x_opt)
@@ -119,7 +127,7 @@ for k = 2:max_levels
 end
 
 options5 = struct;
-options5.maxLevel = max_levels;
+options5.maxLevel = 2;
 options5.maxInner = maxit_level;
 options5.maxOuter = maxit_outer;
 options5.kappa    = 0.47;
@@ -131,7 +139,7 @@ options5.c1       = 1e-4;
 cb_mg = Plotter(model.xh{1});
 options5.callback = cb_mg;
 
-%% MG
+%% MG - 2 level
 vh = zeros(length(x0),1);
 [x_mg,out_mg,cb_mg] = MG(1,x0,vh,model,options5);
 
@@ -140,39 +148,70 @@ imshow(reshape(clip(x_mg,0,1), sqrt(length(x0)), sqrt(length(x0))))
 
 %%
 out_mg_c = cellfun(@(x) double(x), out_mg);
-Summarize(sprintf('../../plots/multilevel/unconstrained_MG_Wolfe_N%d_%s.csv',d_fine,label), ...
-  cb_mg,out_mg_c(:,1),out_mg_c(:,3),out_mg_c(:,4),'MG_Wolfe')
+Summarize(sprintf('../../plots/multilevel/unconstrained_MG_Geom_lvl%d_N%d_%s.csv', ...
+  2,d_fine,label),cb_mg,out_mg_c(:,1),out_mg_c(:,3),out_mg_c(:,4),'MG_Geom2')
 
-%% MG with resumed L-BFGS
-maxit_level_lbfgs = cell(levels,1);
-maxit_level_lbfgs{1} = 1;
-for k = 2:levels
-  %maxit_level_lbfgs{k} = min(6,2*k);
-  maxit_level_lbfgs{k} = 3;
-end
+%% MG - n level
+vh = zeros(length(x0),1);
+options5n = options5;
+options5n.maxLevel = max_levels;
 
-maxit_outer_lbfgs = cell(levels,1);
-maxit_outer_lbfgs{1} = max_iter;
-for k = 2:levels
-  maxit_outer_lbfgs{k} = 1;
-  %maxit_outer_lbfgs{k} = k;
-end
-options6 = struct;
-options6.secondOrder = true;
-options6.maxLevel = 8;
-options6.maxInner = maxit_level_lbfgs;
-options6.maxOuter = maxit_outer_lbfgs;
-options6.kappa = 0.49;
-options6.epsilon = 0.001;
-options6.beta = 0.8;
-options6.c1 = 1e-4;
+cb_mgn = Plotter(model.xh{1});
+options5n.callback = cb_mgn;
+
+[x_mgn,out_mgn,cb_mgn] = MG(1,x0,vh,model,options5n);
 
 %%
-vh = zeros(length(x0),1);
-cb_mg_lbfgs = Plotter(model.xh{1});
-options6.callback = cb_mg_lbfgs;
+out_mgn_c = cellfun(@(x) double(x), out_mgn);
+Summarize(sprintf('../../plots/multilevel/unconstrained_MG_Geom_lvl%d_N%d_%s.csv', ...
+  max_levels,d_fine,label),cb_mgn,out_mgn_c(:,1),out_mgn_c(:,3),out_mgn_c(:,4), ...
+  sprintf('MG_Geom%d',max_levels))
 
-[x_mg_lbfgs,out_mg_lbfgs,cb_mg_lbfgs] = MG(1,x0,vh,model,options6);
+
+%% MG + algebraic coarse model
+% Hesse matrix at point x, evaluated at point (callable)
+hess_h = @(x) tv_huber_hess(x,model.Ah{1},Gh{1},rho,lambda);
+hess_h0 = hess_h(x0);
+
+options6 = struct;
+options6.maxLevel = 2;
+options6.maxInner = maxit_level;
+options6.maxOuter = maxit_outer;
+%options6.kappa    = 0.49;
+options6.kappa    = 0.47;
+options6.epsilon  = 1e-3;
+options6.beta     = 0.8;
+options6.c1       = 1e-4;
+
+cb_amg = Plotter(model.xh{1});
+options6.callback = cb_amg;
+
+%%
+%profile on
+[x_amg,out_amg,cb_amg] = MG_qapprox(1,x0,hess_h,[],model.fh{1},model.Rh,model.Ph,options6);
+%profile viewer
+%profile off
+
+%%
+out_amg_c = cellfun(@(x) double(x), out_amg);
+Summarize(sprintf('../../plots/multilevel/unconstrained_MG_Alg_lvl%d_N%d_%s.csv', ...
+  2,d_fine,label), cb_amg,out_amg_c(:,1),out_amg_c(:,3),out_amg_c(:,4),'MG_Alg2')
+
+%% MG + algebraic coarse model (n levels)
+options6n = options6;
+options6n.maxLevel = max_levels;
+
+cb_amgn = Plotter(model.xh{1});
+options6n.callback = cb_amgn;
+
+[x_amgn,out_amgn,cb_amgn] = MG_qapprox(1,x0,hess_h,[],model.fh{1}, ...
+  model.Rh,model.Ph,options6n);
+
+%%
+out_amgn_c = cellfun(@(x) double(x), out_amg);
+Summarize(sprintf('../../plots/multilevel/unconstrained_MG_Alg_lvl%d_N%d_%s.csv', ...
+  max_levels,d_fine,label), cb_amgn,out_amgn_c(:,1),out_amgn_c(:,3),out_amgn_c(:,4), ...
+  sprintf('MG_Alg%d',max_levels))
 
 %%
 rec_error(model.xh{1},clip(x_mg_lbfgs,0,1))
@@ -181,43 +220,6 @@ rec_error(model.xh{1},clip(x_mg_lbfgs,0,1))
 out_mg_lbfgs_c = cellfun(@(x) double(x), out_mg_lbfgs);
 Summarize(sprintf('../../plots/multilevel/unconstrained_MG_LBFGS_N%d_%s.csv',d_fine,label), ...
   cb_mg_lbfgs,out_mg_lbfgs_c(:,1),out_mg_lbfgs_c(:,3),out_mg_lbfgs_c(:,4),'MG_LBFGS')
-
-%% XXX: MG + Quadratic coarse model
-% model.Qh = cell(max_levels-1,1);
-% model.Qh{1} = @(x) model.Ah{1}' * (model.Ah{1} * x);
-% 
-% for k = 2:max_levels
-%   model.Qh{k} = @(x) QuadHess(model,k,x);
-% end
-% 
-% function [y] = QuadHess(model,n,x)
-%   y = x(:);
-%   for k = n-1:-1:1
-%     y = model.Ph{k} * y;
-%   end
-%   y = model.Ah{1}' * (model.Ah{1} * y);
-%   for k = 1:n-1
-%     y = model.Rh{k} * y;
-%   end
-% end
-% 
-% function [f,g] = QuadObj(xH,xH0,QH)
-%   xHD = xH - xH0;
-%   QHD = QH(xHD);
-%   f = 0.5*dot(xHD,QHD);
-%   g = QHD;
-% end
-% 
-% model.Qf = cell(max_levels,1);
-% model.Qf{1} = @(xh,xhk) model.fh{1}(xh);
-% 
-% for k = 2:max_levels
-%   model.Qf{k} = @(xh,xhk) QuadObj(xh,xhk,model.Qh{k});
-% end
-
-%%
-% vh = zeros(length(x0),1);
-% [x_mg_quad] = MG_qapprox(1,x0,[],model,param);
 
 %%
 for k = [1,5,10,20,50]
@@ -229,4 +231,8 @@ for k = [1,5,10,20,50]
 
   imwrite(reshape(cb_lbfgsr.CurrIterate{k},d_fine,d_fine), ...
     sprintf("lb_tv_k%d_N%d_%s.jpg",k,d_fine,label))
+  
+  imwrite(reshape(cb_amg.CurrIterate{k},d_fine,d_fine), ...
+    sprintf("nemo_tv_k%d_N%d_%s.jpg",k,d_fine,label))
+
 end
