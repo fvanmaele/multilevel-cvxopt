@@ -87,7 +87,8 @@ function [xhk,out,cb] = MG_Box(level,xhk,vh,lh,uh,model,param)
 
       % Restricted box for coarse level
       % XXX: does this change the bounds for the active set (on the coarse level)?
-      [lHk, uHk] = BR.call(xH0,lh-xhk,uh-xhk);
+      %[lHk, uHk] = BR.call(xH0,lh-xhk,uh-xhk,model.Ph_norm{level});
+      [lHk, uHk] = BR.call(xH0,xhk,lh,uh,model.Ph_norm{level});
       proj_Hk    = @(x) min(uHk, max(lHk, x));
 
       % Criticality measure

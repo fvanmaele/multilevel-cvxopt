@@ -1,5 +1,5 @@
 % TODO: separate models for constrained and unconstrained objectives
-% (adjust interface for multilevel methods?)
+% (use signature from MG_qapprox for MG)
 
 %% Unconstrained objective
 function [f,g] = tv_huber(x,A,b,G,rho,lambda)
@@ -117,7 +117,7 @@ MG_write_trial(csv_name,out_amg,cb_amg,'alg. MG (2 lev)');
 
 %% MG (algebraic coarse model + n levels)
 param_alg_n = struct;
-param_alg_n.kappa = 0.45;
+param_alg_n.kappa = 0.47;
 param_alg_n.max_levels = max_levels;
 param_alg_n.max_iter = max_iter;
 param_alg_n.handle = @MG_qapprox;

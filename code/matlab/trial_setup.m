@@ -50,6 +50,8 @@ for k = 1:max_levels
   end
   [model.mh{k}, model.nh{k}] = size(model.Ah{k});
   [model.Rh{k}, model.Ph{k}] = FullWeightRestrictor(d_fine*e, 'dim', 2);
+  model.Ph_norm{k} = norm(model.Ph{k},Inf);  % same for all levels when P is defined by stencil
+  model.Rh_norm{k} = norm(model.Rh{k},Inf);
 end
 
 %% Write out operators for external use

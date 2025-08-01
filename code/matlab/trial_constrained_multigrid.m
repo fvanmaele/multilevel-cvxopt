@@ -1,5 +1,5 @@
 % TODO: separate models for constrained and unconstrained objectives
-% (adjust interface for multilevel methods?)
+% (use signature from MG_Box_qapprox for MG_Box)
 
 %% Constrained objective
 model.lh = cell(max_levels,1);
@@ -103,7 +103,7 @@ param_box_geom_n.max_levels = max_levels;
 param_box_geom_n.max_iter = max_iter;
 param_box_geom_n.handle = @MG_Box;
 
-[x_mgbox_n,out_mgbox_n,cb_mgbox_n] = MG_Box_trial(x0,lh,uh,model,param_box_geom_n);
+[x_mgbox_n,out_mgbox_n,cb_mgbox_n] = MG_trial(x0,lh,uh,model,param_box_geom_n);
 
 %%
 csv_name = sprintf('../../plots/multilevel/constrained_MG_Geom_lvl%d_N%d_%s.csv',max_levels,d_fine,label);
