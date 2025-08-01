@@ -37,9 +37,9 @@ MG_Alg2_label <- MG_Alg2[["label"]][1];
 MG_Alg6_coarse <- MG_Alg6 %>% filter(coarse == 1)
 MG_Alg6_label <- MG_Alg6[["label"]][1];
 
-legend_x = 0.91
+legend_x = 0.85
 #legend_x = 0.71
-legend_y = 0.85
+legend_y = 0.80
 #legend_y = 0.65
 
 
@@ -57,7 +57,7 @@ unconstr_colors <- as.list(setNames(hue_pal()(5),unconstr[["label"]] %>% unique(
 plot_unconstr_fvalue <- unconstr %>% ggplot(aes(x=k,y=fk/pixels)) + 
   xlab("iterations") + ylab("relative function value") + 
   geom_line(data=unconstr_mg, aes(color=as.factor(label)),size=0.9) +
-  geom_line(data=unconstr_og, aes(color=as.factor(label)),linetype="dashed",size=0.9) +
+  geom_line(data=unconstr_og, aes(color=as.factor(label)),linetype="twodash",size=0.9) +
   scale_color_manual(values=unlist(unconstr_colors)) +
   scale_y_log10(breaks = trans_breaks("log10", function(x) 10^x),
                 labels = trans_format("log10", math_format(10^.x))) + labs(color="Method") +
@@ -71,7 +71,7 @@ plot(plot_unconstr_fvalue)
 plot_unconstr_gnorm <- unconstr %>% ggplot(aes(x=k,y=gk_norm)) +
   xlab("iterations") + ylab("gradient norm") +
   geom_line(data=unconstr_mg, aes(color=as.factor(label)),size=0.9) +
-  geom_line(data=unconstr_og, aes(color=as.factor(label)),linetype="dashed",size=0.9) +
+  geom_line(data=unconstr_og, aes(color=as.factor(label)),linetype="twodash",size=0.9) +
   scale_color_manual(values=unlist(unconstr_colors)) +
   scale_y_log10(breaks = trans_breaks("log10", function(x) 10^x),
                 labels = trans_format("log10", math_format(10^.x))) + labs(color="Method") +
@@ -85,7 +85,7 @@ plot(plot_unconstr_gnorm)
 plot_unconstr_fre <- unconstr %>% ggplot(aes(x=k,y=xk_fre)) +
   xlab("iterations") + ylab("forward relative error") +
   geom_line(data=unconstr_mg, aes(color=as.factor(label)),size=0.9) +
-  geom_line(data=unconstr_og, aes(color=as.factor(label)),linetype="dashed",size=0.9) +
+  geom_line(data=unconstr_og, aes(color=as.factor(label)),linetype="twodash",size=0.9) +
   scale_color_manual(values=unlist(unconstr_colors)) +
   scale_y_log10(breaks = trans_breaks("log10", function(x) 10^x),
                 labels = trans_format("log10", math_format(10^.x))) + labs(color="Method") +
@@ -97,7 +97,7 @@ plot(plot_unconstr_fre)
 
 # 4. step size (multigrid)
 #MG_LBFGS %>% ggplot(aes(x=k,y=alpha)) + geom_point(aes(color=as.factor(coarse))) + scale_y_log10()
-plot_unconstr_step <- NEMO_Wolfe %>% ggplot(aes(x=k,y=alpha,fill=as.factor(!coarse))) + geom_point(shape=23,size=2) + 
+plot_unconstr_step <- MG_Geom2 %>% ggplot(aes(x=k,y=alpha,fill=as.factor(!coarse))) + geom_point(shape=23,size=2) + 
   scale_y_log10() + labs(fill="Correction") + scale_fill_discrete(labels=c("coarse","fine")) + 
   theme_bw() + theme(legend.position=c(legend_x,legend_y)) 
 plot(plot_unconstr_step)
@@ -106,7 +106,7 @@ plot(plot_unconstr_step)
 plot_unconstr_cpu <- unconstr %>% ggplot(aes(x=time_elapsed,y=fk/pixels)) +
   xlab("CPU time (s)") + ylab("relative function value") +
   geom_line(data=unconstr_mg, aes(color=as.factor(label)),size=0.9) +
-#  geom_line(data=unconstr_og  %>% filter (label != "LBFGS"), aes(color=as.factor(label)),linetype="dashed",size=0.9) +
+  geom_line(data=GD, aes(color=as.factor(label)),linetype="twodash",size=0.9) +
   scale_color_manual(values=unlist(unconstr_colors)) +
   scale_y_log10(breaks = trans_breaks("log10", function(x) 10^x),
                 labels = trans_format("log10", math_format(10^.x))) + labs(color="Method") +
